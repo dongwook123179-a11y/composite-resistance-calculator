@@ -1,0 +1,1839 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>합성저항 계산기</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    :root {
+      --bg1: #fff7fb;
+      --bg2: #eef6ff;
+      --card: rgba(255,255,255,0.94);
+      --line: #d9e4ff;
+      --text: #24324a;
+      --sub: #667085;
+      --primary: #6c63ff;
+      --primary2: #4f9cff;
+      --accent: #ff8fab;
+      --mint: #5dd6b0;
+      --yellow: #ffd166;
+      --shadow: 0 14px 35px rgba(95, 118, 168, 0.18);
+    }
+
+    body {
+      margin: 0;
+      font-family: "Malgun Gothic", Arial, sans-serif;
+      background: linear-gradient(135deg, var(--bg1), var(--bg2));
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .hidden { display: none !important; }
+
+    .landing-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: linear-gradient(135deg, #fef6ff, #eef6ff, #f2fffb);
+    }
+
+    .landing-card {
+      width: 100%;
+      max-width: 760px;
+      background: rgba(255,255,255,0.94);
+      border: 1px solid rgba(255,255,255,0.8);
+      border-radius: 34px;
+      box-shadow: 0 20px 45px rgba(98, 111, 163, 0.2);
+      padding: 42px 28px;
+      text-align: center;
+      backdrop-filter: blur(10px);
+      position: relative;
+    }
+
+    .landing-hero-img {
+      width: min(100%, 320px);
+      display: block;
+      margin: 0 auto 18px;
+      filter: drop-shadow(0 18px 30px rgba(62, 110, 255, 0.22));
+    }
+
+    .landing-title {
+      font-size: 42px;
+      font-weight: 800;
+      color: #2e3d59;
+      margin: 0 0 10px;
+    }
+
+    .landing-desc {
+      margin: 0 auto 26px;
+      max-width: 520px;
+      color: #667085;
+      line-height: 1.7;
+      font-size: 16px;
+    }
+
+    .start-btn, .action-btn, .mini-btn, .tool-btn, .tab-btn, .type-btn, .back-btn, .bgm-btn {
+      border: none;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .start-btn {
+      padding: 17px 30px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, var(--primary), var(--primary2));
+      color: white;
+      font-size: 18px;
+      font-weight: 800;
+      box-shadow: 0 12px 26px rgba(108,99,255,0.25);
+    }
+
+    .bgm-btn {
+      position: absolute;
+      top: 18px;
+      right: 18px;
+      width: 58px;
+      height: 58px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #1f2a44, #384b77);
+      color: #fff;
+      font-size: 24px;
+      font-weight: 800;
+      box-shadow: 0 12px 22px rgba(31, 42, 68, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2;
+    }
+
+    .bgm-btn.active {
+      background: linear-gradient(135deg, #ff8fab, #ffb86b);
+    }
+
+    .bgm-volume {
+      position: absolute;
+      top: 84px;
+      right: 18px;
+      width: 110px;
+      accent-color: #6c63ff;
+    }
+
+    .start-btn:hover, .action-btn:hover, .tool-btn:hover, .tab-btn:hover, .type-btn:hover, .back-btn:hover, .mini-btn:hover, .bgm-btn:hover, .builder-panel-btn:hover, .close-modal-btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .app-screen { display: none; }
+    .app-screen.active { display: block; }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 28px 18px 50px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #6c63ff, #4f9cff, #7de2d1);
+      color: white;
+      border-radius: 28px;
+      padding: 28px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      right: -50px;
+      top: -50px;
+      width: 180px;
+      height: 180px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.18);
+    }
+
+    .back-btn {
+      position: relative;
+      z-index: 1;
+      margin-left: auto;
+      display: block;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: #ffffff;
+      color: #334155;
+      font-weight: 700;
+      box-shadow: 0 6px 12px rgba(120,140,180,0.14);
+    }
+
+    .hero h1 {
+      margin: 14px 0 10px;
+      font-size: 34px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero p {
+      margin: 0;
+      line-height: 1.7;
+      max-width: 820px;
+      opacity: 0.96;
+      position: relative;
+      z-index: 1;
+    }
+
+    .card {
+      background: var(--card);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.7);
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .tab-btn {
+      padding: 12px 18px;
+      border-radius: 999px;
+      background: #edf2ff;
+      color: var(--text);
+      font-weight: bold;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--primary), var(--primary2));
+      color: #fff;
+      box-shadow: 0 8px 20px rgba(108,99,255,0.28);
+    }
+
+    .section { display: none; }
+    .section.active { display: block; }
+
+    .quiz-card {
+      background: linear-gradient(135deg, #f8fbff, #fff9fc);
+      border: 1px solid #dfe8ff;
+      border-radius: 24px;
+      padding: 20px;
+      margin-top: 12px;
+    }
+
+    .quiz-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .quiz-circuit {
+      background: #fff;
+      border: 1px solid #e2ebff;
+      border-radius: 20px;
+      padding: 12px;
+      margin-bottom: 16px;
+    }
+
+    .quiz-answer-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: end;
+      margin-top: 12px;
+    }
+
+    .quiz-answer-row > div {
+      min-width: 200px;
+      flex: 1;
+    }
+
+    .quiz-feedback {
+      margin-top: 18px;
+      background: #fff;
+      border: 1px solid #e2ebff;
+      border-radius: 20px;
+      padding: 18px;
+      line-height: 1.8;
+    }
+
+    .feedback-figure {
+      width: 120px;
+      height: 120px;
+      display: block;
+      margin: 0 auto 10px;
+    }
+
+    .quiz-status {
+      text-align: center;
+      font-weight: 800;
+      font-size: 22px;
+      margin-bottom: 10px;
+    }
+
+    .quiz-meta {
+      color: #667085;
+      font-size: 14px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: #eef4ff;
+      font-size: 12px;
+      font-weight: bold;
+      color: #53607c;
+      margin-bottom: 8px;
+    }
+
+    .type-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-top: 16px;
+    }
+
+    .type-btn {
+      padding: 18px;
+      border-radius: 20px;
+      text-align: left;
+      background: linear-gradient(135deg, #fdfbff, #eef5ff);
+      border: 2px solid transparent;
+      box-shadow: 0 8px 20px rgba(143, 170, 255, 0.12);
+      color: var(--text);
+      font-weight: bold;
+    }
+
+    .type-btn.active {
+      border-color: #7c87ff;
+      background: linear-gradient(135deg, #ecebff, #e4f2ff);
+    }
+
+    .type-btn small {
+      display: block;
+      margin-top: 8px;
+      color: var(--sub);
+      line-height: 1.5;
+      font-weight: normal;
+    }
+
+    .resistor-list {
+      margin-top: 18px;
+      padding: 16px;
+      background: linear-gradient(135deg, #f8fbff, #fff9fb);
+      border: 1px solid #e2ebff;
+      border-radius: 20px;
+    }
+
+    .resistor-list-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .input-grid, .dynamic-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 14px;
+      margin-bottom: 6px;
+      color: #42526b;
+      font-weight: bold;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 13px 14px;
+      border: 1.8px solid #d8e3ff;
+      border-radius: 16px;
+      font-size: 15px;
+      outline: none;
+      background: white;
+      color: var(--text);
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: #7d7aff;
+      box-shadow: 0 0 0 4px rgba(108, 99, 255, 0.12);
+    }
+
+    .action-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
+
+    .action-btn {
+      padding: 13px 18px;
+      border-radius: 16px;
+      color: white;
+      font-weight: bold;
+      background: linear-gradient(135deg, var(--primary), var(--primary2));
+      box-shadow: 0 10px 18px rgba(108,99,255,0.22);
+    }
+
+    .action-btn.secondary {
+      background: linear-gradient(135deg, #ff8fab, #ffb86b);
+      box-shadow: 0 10px 18px rgba(255, 143, 171, 0.22);
+    }
+
+    .mini-btn {
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: #eff6ff;
+      font-weight: bold;
+      color: #456;
+    }
+
+    .result-box {
+      margin-top: 18px;
+      background: linear-gradient(135deg, #f7fbff, #fffafd);
+      border: 1px solid #dce8ff;
+      border-radius: 20px;
+      padding: 18px;
+      line-height: 1.8;
+    }
+
+    .result-value {
+      font-size: 34px;
+      font-weight: 800;
+      color: #315bf3;
+      margin: 4px 0 6px;
+    }
+
+    .formula {
+      display: inline-block;
+      background: #eef3ff;
+      padding: 8px 12px;
+      border-radius: 12px;
+      font-family: Consolas, monospace;
+      font-size: 14px;
+      margin-top: 8px;
+    }
+
+    .circuit-box {
+      background: linear-gradient(180deg, #ffffff, #f6fbff);
+      border: 1px solid #e1eaff;
+      border-radius: 24px;
+      padding: 18px;
+      min-height: 820px;
+    }
+
+    .note, .footer-tip, .builder-note {
+      color: #667085;
+      line-height: 1.6;
+      font-size: 13px;
+    }
+
+    svg text {
+      font-size: 15px;
+      font-weight: bold;
+      fill: #eafcff;
+    }
+
+    .wire {
+      stroke: #c9ecff;
+      stroke-width: 4.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+      filter: drop-shadow(0 0 5px rgba(110, 224, 255, 0.45));
+    }
+
+    .flow-wire {
+      stroke: #5df0ff;
+      stroke-width: 5.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+      stroke-dasharray: 12 10;
+      animation: flowMove 0.7s linear infinite;
+      filter:
+        drop-shadow(0 0 6px rgba(79, 227, 255, 0.95))
+        drop-shadow(0 0 14px rgba(79, 227, 255, 0.85))
+        drop-shadow(0 0 22px rgba(79, 227, 255, 0.65));
+      opacity: 0.98;
+    }
+
+    .circuit-core {
+      stroke: #ffffff;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-dasharray: 3 14;
+      animation: flowMove 0.45s linear infinite;
+      opacity: 0.9;
+      filter: drop-shadow(0 0 6px rgba(255,255,255,0.7));
+    }
+
+    @keyframes flowMove {
+      from { stroke-dashoffset: 0; }
+      to { stroke-dashoffset: -22; }
+    }
+
+    .builder-wrap {
+      margin-top: 16px;
+      border: 1px solid #dbe7ff;
+      border-radius: 22px;
+      background: linear-gradient(180deg, #ffffff, #f8fbff);
+      overflow: hidden;
+    }
+
+    .builder-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 14px 16px;
+      background: linear-gradient(135deg, #edf3ff, #fff4f8);
+      border-bottom: 1px solid #dbe7ff;
+    }
+
+    .builder-controls {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tool-btn {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #ffffff;
+      color: #334155;
+      font-weight: bold;
+      box-shadow: 0 4px 10px rgba(120,140,180,0.12);
+    }
+
+    .tool-btn.active {
+      background: linear-gradient(135deg, var(--primary), var(--primary2));
+      color: white;
+    }
+
+    .builder-canvas {
+      width: 100%;
+      height: 460px;
+      background:
+        linear-gradient(to right, rgba(160,180,220,0.16) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(160,180,220,0.16) 1px, transparent 1px),
+        linear-gradient(180deg, #ffffff, #f7fbff);
+      background-size: 28px 28px, 28px 28px, auto;
+      overflow: auto;
+    }
+
+    .builder-stage {
+      position: relative;
+      width: 980px;
+      height: 620px;
+      margin: 0 auto;
+    }
+
+    .builder-item {
+      position: absolute;
+      min-width: 90px;
+      min-height: 48px;
+      padding: 10px 12px;
+      border-radius: 16px;
+      border: 2px solid #cad8ff;
+      background: white;
+      box-shadow: 0 10px 18px rgba(120,140,180,0.12);
+      text-align: center;
+      user-select: none;
+      cursor: grab;
+      font-weight: bold;
+      color: #31415f;
+      z-index: 2;
+    }
+
+    .builder-item.resistor { border-color: #ff9b76; background: linear-gradient(135deg, #fff8f2, #ffffff); }
+    .builder-item.battery { border-color: #6c63ff; background: linear-gradient(135deg, #f2f0ff, #ffffff); }
+    .builder-item.bulb { border-color: #ffd166; background: linear-gradient(135deg, #fffbe7, #ffffff); }
+    .builder-item.node { border-color: #5dd6b0; background: linear-gradient(135deg, #effff9, #ffffff); min-width: 72px; }
+    .builder-item.selected { outline: 3px solid rgba(108,99,255,0.25); }
+    .builder-item small { display: block; margin-top: 4px; color: #667085; font-weight: normal; }
+
+    .builder-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .builder-wire {
+      stroke: #5b6b8a;
+      stroke-width: 4;
+      stroke-linecap: round;
+      filter: drop-shadow(0 2px 2px rgba(70,90,130,0.15));
+    }
+
+    .builder-panel-btn {
+      padding: 12px 16px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #ff8fab, #ffb86b);
+      color: white;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 10px 18px rgba(255, 143, 171, 0.22);
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(28, 38, 64, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 999;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal-card {
+      width: min(1100px, 96vw);
+      max-height: 92vh;
+      overflow: hidden;
+      background: white;
+      border-radius: 28px;
+      box-shadow: 0 20px 50px rgba(20, 30, 60, 0.25);
+      border: 1px solid #dfe8ff;
+    }
+
+    .modal-header {
+      padding: 18px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: linear-gradient(135deg, #eef4ff, #fff5f8);
+      border-bottom: 1px solid #dfe8ff;
+    }
+
+    .modal-header h3 {
+      margin: 0;
+    }
+
+    .close-modal-btn {
+      border: none;
+      background: #fff;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 12px rgba(120,140,180,0.14);
+    }
+
+    .modal-body {
+      padding: 18px;
+    }
+
+    @media (max-width: 980px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      .circuit-box { min-height: auto; }
+    }
+
+    @media (max-width: 640px) {
+      .landing-title { font-size: 30px; }
+      .hero h1 { font-size: 28px; }
+      .container { padding: 18px 12px 40px; }
+      .card, .hero, .landing-card { padding: 18px; border-radius: 22px; }
+      .result-value { font-size: 28px; }
+      .bgm-btn {
+        top: 14px;
+        right: 14px;
+        width: 52px;
+        height: 52px;
+        font-size: 22px;
+      }
+      .bgm-volume {
+        top: 72px;
+        right: 14px;
+        width: 96px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="landingScreen" class="landing-screen">
+    <div class="landing-card">
+      <img class="landing-hero-img" alt="옴 캐릭터 로고" src="electric-character2.png" />
+      <button class="bgm-btn" id="bgmToggleBtn">▶</button>
+      <input type="range" id="bgmVolume" min="0" max="1" step="0.01" value="0.12" class="bgm-volume">
+      <h1 class="landing-title">합성저항 계산기</h1>
+      <p class="landing-desc">직렬, 병렬, 혼합회로의 합성저항을 쉽게 계산하실 수 있습니다. 회로 그림을 확인하시면서 계산하실 수 있고, 회로 재료 배치 화면도 함께 사용하실 수 있습니다.</p>
+      <button class="start-btn" id="startBtn">합성저항 계산하기</button>
+    </div>
+  </div>
+
+  <div id="builderModal" class="modal-overlay">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h3>회로 그리기 배치판</h3>
+          <div class="note">부품 추가와 전선 그리기를 별도 화면에서 하실 수 있습니다.</div>
+        </div>
+        <button class="close-modal-btn" id="closeBuilderBtn">닫기</button>
+      </div>
+      <div class="modal-body">
+        <div class="builder-wrap" style="margin-top:0;">
+          <div class="builder-top">
+            <div>
+              <strong>배치 도구</strong>
+              <div class="note">전선은 클릭할 때마다 시작점과 끝점이 이어집니다.</div>
+            </div>
+            <div class="builder-controls">
+              <button class="tool-btn active" data-tool="resistor">저항 추가</button>
+              <button class="tool-btn" data-tool="battery">배터리 추가</button>
+              <button class="tool-btn" data-tool="bulb">전구 추가</button>
+              <button class="tool-btn" data-tool="node">연결점 추가</button>
+              <button class="tool-btn" data-tool="wire">전선 추가</button>
+              <button class="tool-btn" id="clearBuilderBtn">전체 지우기</button>
+            </div>
+          </div>
+          <div class="builder-canvas">
+            <div id="builderStage" class="builder-stage">
+              <svg id="builderSvg" class="builder-svg"></svg>
+            </div>
+          </div>
+          <div class="builder-note">사용 방법: 재료 버튼을 누른 뒤 빈 공간을 클릭하시면 부품이 추가됩니다. 전선 추가를 누르시면 빈 공간을 두 번 클릭해서 선을 만들 수 있습니다. 부품은 드래그해서 움직이실 수 있습니다.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="appScreen" class="app-screen">
+    <div class="container">
+      <div class="hero">
+        <button class="back-btn" id="backBtn">첫 화면으로</button>
+        <h1>합성저항 계산기</h1>
+        <p>회로 유형을 고르고 저항값을 입력하시면 합성저항을 계산하실 수 있습니다. 첫 화면과 회로 배치 화면도 함께 구성되어 있습니다.</p>
+      </div>
+
+      <div class="card">
+        <div class="tabs">
+          <button class="tab-btn active" data-tab="mainCalc">유형 선택 계산기</button>
+          <button class="tab-btn" data-tab="quickCalc">값만 입력 계산기</button>
+          <button class="tab-btn" data-tab="randomQuiz">랜덤회로 합성저항 구하기</button>
+        </div>
+
+        <div id="mainCalc" class="section active">
+          <div class="grid-2">
+            <div>
+              <span class="pill">STEP 1</span>
+              <h2>회로 유형 선택</h2>
+              <div class="type-grid">
+                <button class="type-btn active" data-type="series">직렬 회로<small>여러 저항이 한 줄로 연결된 회로입니다.</small></button>
+                <button class="type-btn" data-type="parallel">병렬 회로<small>여러 갈래로 나뉘어 연결된 회로입니다.</small></button>
+                <button class="type-btn" data-type="sp1">혼합 회로 A<small>병렬 묶음과 직렬 묶음이 함께 있는 회로입니다.</small></button>
+                <button class="type-btn" data-type="sp2">혼합 회로 B<small>직렬 묶음과 병렬 묶음이 함께 있는 회로입니다.</small></button>
+              </div>
+
+              <div class="resistor-list">
+                <div class="resistor-list-top">
+                  <div>
+                    <span class="pill">STEP 2</span>
+                    <h3 style="margin:6px 0 0;">저항값 입력</h3>
+                  </div>
+                  <div>
+                    <button class="mini-btn" onclick="setCount(2)">2개</button>
+                    <button class="mini-btn" onclick="setCount(3)">3개</button>
+                    <button class="mini-btn" onclick="setCount(4)">4개</button>
+                    <button class="mini-btn" onclick="setCount(5)">5개</button>
+                    <button class="mini-btn" onclick="setCount(6)">6개</button>
+                  </div>
+                </div>
+
+                <div class="input-grid" style="margin-bottom:12px;">
+                  <div>
+                    <label for="countSelect">직렬/병렬 저항 개수</label>
+                    <select id="countSelect">
+                      <option value="2">2개</option>
+                      <option value="3" selected>3개</option>
+                      <option value="4">4개</option>
+                      <option value="5">5개</option>
+                      <option value="6">6개</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="mixSeriesCount">혼합회로 직렬 개수</label>
+                    <select id="mixSeriesCount">
+                      <option value="1">1개</option>
+                      <option value="2" selected>2개</option>
+                      <option value="3">3개</option>
+                      <option value="4">4개</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="mixParallelCount">혼합회로 병렬 개수</label>
+                    <select id="mixParallelCount">
+                      <option value="2" selected>2개</option>
+                      <option value="3">3개</option>
+                      <option value="4">4개</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div id="dynamicInputs" class="dynamic-grid"></div>
+                <div id="mixSeriesInputs" class="dynamic-grid hidden" style="margin-top:12px;"></div>
+                <div id="mixParallelInputs" class="dynamic-grid hidden" style="margin-top:12px;"></div>
+                <div class="note" id="inputGuide" style="margin-top:10px;">직렬/병렬은 최대 6개까지 입력하실 수 있습니다.</div>
+              </div>
+
+              <div class="action-row">
+                <button class="action-btn" id="calcMainBtn">합성저항 계산</button>
+                <button class="action-btn secondary" id="sampleBtn">예시값 넣기</button>
+              </div>
+
+              <div id="mainResult" class="result-box">합성저항 결과가 여기에 표시됩니다.</div>
+            </div>
+
+            <div class="circuit-box">
+              <span class="pill">STEP 3</span>
+              <h3>회로 이미지</h3>
+              <div id="circuitPreview"></div>
+              <div class="footer-tip">배터리와 전선이 모두 이어진 폐회로 그림으로 표시됩니다.</div>
+
+              <div class="builder-wrap">
+                <div class="builder-top">
+                  <div>
+                    <strong>회로 재료 배치판</strong>
+                    <div class="note">별도 화면에서 회로를 더 깔끔하게 그리실 수 있도록 구성했습니다.</div>
+                  </div>
+                  <div class="builder-controls">
+                    <button class="builder-panel-btn" id="openBuilderBtn">추가 화면에서 회로 그리기</button>
+                  </div>
+                </div>
+                <div class="builder-note">배치판은 별도 팝업 화면에서 열립니다. 저항, 배터리, 전구, 연결점, 전선을 추가해서 회로 구성을 직접 확인하실 수 있습니다.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="quickCalc" class="section">
+          <span class="pill">QUICK MODE</span>
+          <h2>값만 입력 계산기</h2>
+          <p class="note">저항값만 쉼표로 입력하시면 바로 계산하실 수 있습니다. 예: 10, 20, 30, 40</p>
+          <div class="input-grid">
+            <div>
+              <label for="quickType">계산 방식</label>
+              <select id="quickType">
+                <option value="series">직렬</option>
+                <option value="parallel">병렬</option>
+              </select>
+            </div>
+            <div style="grid-column:1 / -1;">
+              <label for="quickValues">저항값 입력 (Ω)</label>
+              <textarea id="quickValues" rows="4">10, 20, 30</textarea>
+            </div>
+          </div>
+          <div class="action-row">
+            <button class="action-btn" id="calcQuickBtn">빠르게 계산</button>
+            <button class="action-btn secondary" id="quickSampleBtn">예시 실행</button>
+          </div>
+          <div id="quickResult" class="result-box">값만 입력한 계산 결과가 여기에 표시됩니다.</div>
+        </div>
+
+        <div id="randomQuiz" class="section">
+          <span class="pill">QUIZ MODE</span>
+          <h2>랜덤회로 합성저항 구하기</h2>
+          <p class="note">임의의 회로가 나오면 합성저항값만 계산해서 입력해 주세요. 맞히시면 축하 그림이 나오고, 틀리시면 풀이와 함께 다시 확인하실 수 있습니다.</p>
+          <div class="quiz-card">
+            <div class="quiz-top">
+              <div>
+                <div class="quiz-meta" id="quizMeta">문제가 준비되면 여기에 정보가 표시됩니다.</div>
+                <h3 id="quizTitle" style="margin:6px 0 0;">랜덤 문제</h3>
+              </div>
+              <div class="action-row" style="margin-top:0;">
+                <button class="action-btn secondary" id="makeQuizBtn">문제 새로 만들기</button>
+              </div>
+            </div>
+            <div id="quizCircuit" class="quiz-circuit"></div>
+            <div class="quiz-answer-row">
+              <div>
+                <label for="quizAnswer">정답 입력 (Ω)</label>
+                <input type="number" id="quizAnswer" step="any" placeholder="예: 12 또는 3.5" />
+              </div>
+              <button class="action-btn" id="checkQuizBtn">정답 확인</button>
+              <button class="action-btn secondary" id="nextQuizBtn">다음문제 풀기</button>
+            </div>
+            <div id="quizFeedback" class="quiz-feedback">랜덤 문제를 만든 뒤 합성저항값을 계산해서 입력해 주세요.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let selectedType = 'series';
+    let builderTool = 'resistor';
+    let builderCount = 0;
+    let wireStart = null;
+
+    const landingScreen = document.getElementById('landingScreen');
+    const appScreen = document.getElementById('appScreen');
+    const startBtn = document.getElementById('startBtn');
+    const bgmToggleBtn = document.getElementById('bgmToggleBtn');
+    const bgmVolume = document.getElementById('bgmVolume');
+    const backBtn = document.getElementById('backBtn');
+    const typeButtons = document.querySelectorAll('.type-btn');
+    const tabButtons = document.querySelectorAll('.tab-btn');
+    const countSelect = document.getElementById('countSelect');
+    const mixSeriesCount = document.getElementById('mixSeriesCount');
+    const mixParallelCount = document.getElementById('mixParallelCount');
+    const dynamicInputs = document.getElementById('dynamicInputs');
+    const mixSeriesInputs = document.getElementById('mixSeriesInputs');
+    const mixParallelInputs = document.getElementById('mixParallelInputs');
+    const inputGuide = document.getElementById('inputGuide');
+    const builderStage = document.getElementById('builderStage');
+    const builderSvg = document.getElementById('builderSvg');
+    const builderModal = document.getElementById('builderModal');
+    const openBuilderBtn = document.getElementById('openBuilderBtn');
+    const closeBuilderBtn = document.getElementById('closeBuilderBtn');
+    const toolButtons = document.querySelectorAll('.tool-btn[data-tool]');
+
+    let audioCtx = null;
+    let bgmAudio = null;
+    let bgmPlaying = false;
+    let sparkTimer = null;
+    const BGM_START = 1;
+    const BGM_END = 60;
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContextClass();
+      }
+
+      if (!bgmAudio) {
+        bgmAudio = new Audio('heroes-united.mp3');
+        bgmAudio.preload = 'auto';
+        bgmAudio.loop = false;
+
+        bgmAudio.addEventListener('timeupdate', () => {
+          if (bgmAudio.currentTime >= BGM_END) {
+            bgmAudio.currentTime = BGM_START;
+            if (bgmPlaying) bgmAudio.play().catch(() => {});
+          }
+        });
+
+        bgmAudio.addEventListener('ended', () => {
+          if (bgmPlaying) {
+            bgmAudio.currentTime = BGM_START;
+            bgmAudio.play().catch(() => {});
+          }
+        });
+      }
+    }
+
+    function playSpark() {
+      if (!audioCtx || !bgmPlaying) return;
+
+      const now = audioCtx.currentTime;
+      const bufferSize = Math.floor(audioCtx.sampleRate * 0.12);
+      const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const data = buffer.getChannelData(0);
+
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize / 7));
+      }
+
+      const src = audioCtx.createBufferSource();
+      const filter = audioCtx.createBiquadFilter();
+      const gain = audioCtx.createGain();
+
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(2800 + Math.random() * 1400, now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.012, now + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.1);
+
+      src.buffer = buffer;
+      src.connect(filter);
+      filter.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      src.start(now);
+      src.stop(now + 0.12);
+    }
+
+    function scheduleSpark() {
+      if (!bgmPlaying) return;
+      playSpark();
+      sparkTimer = setTimeout(scheduleSpark, 1400 + Math.random() * 1800);
+    }
+
+    function startBgm() {
+      initAudio();
+      audioCtx.resume();
+
+      bgmAudio.pause();
+      try { bgmAudio.currentTime = BGM_START; } catch (e) {}
+      bgmAudio.volume = parseFloat(bgmVolume.value);
+
+      bgmAudio.play().then(() => {
+        bgmPlaying = true;
+        bgmToggleBtn.textContent = '❚❚';
+        bgmToggleBtn.classList.add('active');
+        if (sparkTimer) clearTimeout(sparkTimer);
+        scheduleSpark();
+      }).catch(() => {
+        bgmPlaying = false;
+        bgmToggleBtn.textContent = '▶';
+        bgmToggleBtn.classList.remove('active');
+        alert('같은 폴더에 heroes-united.mp3 파일이 있는지 확인해 주세요.');
+      });
+    }
+
+    function stopBgm() {
+      bgmPlaying = false;
+      if (bgmAudio) {
+        bgmAudio.pause();
+        try { bgmAudio.currentTime = BGM_START; } catch (e) {}
+      }
+      if (sparkTimer) {
+        clearTimeout(sparkTimer);
+        sparkTimer = null;
+      }
+      bgmToggleBtn.textContent = '▶';
+      bgmToggleBtn.classList.remove('active');
+    }
+
+    bgmToggleBtn.addEventListener('click', () => {
+      if (bgmPlaying) stopBgm();
+      else startBgm();
+    });
+
+    bgmVolume.addEventListener('input', () => {
+      if (bgmAudio) {
+        bgmAudio.volume = parseFloat(bgmVolume.value);
+      }
+    });
+
+    function startApp() {
+      stopBgm();
+      landingScreen.classList.add('hidden');
+      appScreen.classList.add('active');
+    }
+
+    function goHome() {
+      appScreen.classList.remove('active');
+      landingScreen.classList.remove('hidden');
+    }
+
+    startBtn.addEventListener('click', startApp);
+    backBtn.addEventListener('click', goHome);
+
+    tabButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        tabButtons.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.querySelectorAll('.section').forEach(sec => sec.classList.remove('active'));
+        document.getElementById(btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    typeButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        typeButtons.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        selectedType = btn.dataset.type;
+        updateInputMode();
+        renderCircuit();
+        calculateMain();
+      });
+    });
+
+    function setCount(num) {
+      countSelect.value = String(num);
+      createDynamicInputs(num);
+      renderCircuit();
+      calculateMain();
+    }
+
+    countSelect.addEventListener('change', () => {
+      createDynamicInputs(Number(countSelect.value));
+      renderCircuit();
+      calculateMain();
+    });
+
+    mixSeriesCount.addEventListener('change', () => {
+      createMixInputs();
+      renderCircuit();
+      calculateMain();
+    });
+
+    mixParallelCount.addEventListener('change', () => {
+      createMixInputs();
+      renderCircuit();
+      calculateMain();
+    });
+
+    function createDynamicInputs(count) {
+      const oldValues = [...document.querySelectorAll('.res-input')].map(input => input.value);
+      dynamicInputs.innerHTML = '';
+
+      for (let i = 0; i < count; i++) {
+        const wrap = document.createElement('div');
+        wrap.innerHTML = `
+          <label for="res${i + 1}">R${i + 1} (Ω)</label>
+          <input type="number" class="res-input" id="res${i + 1}" min="0.0001" step="any" value="${oldValues[i] || (i + 1) * 10}" />
+        `;
+        dynamicInputs.appendChild(wrap);
+      }
+
+      document.querySelectorAll('.res-input').forEach(input => {
+        input.addEventListener('input', renderCircuit);
+        input.addEventListener('change', () => {
+          calculateMain();
+          renderCircuit();
+        });
+      });
+    }
+
+    function createMixInputs() {
+      const oldSeries = [...document.querySelectorAll('.mix-series-input')].map(input => input.value);
+      const oldParallel = [...document.querySelectorAll('.mix-parallel-input')].map(input => input.value);
+      const sCount = Number(mixSeriesCount.value);
+      const pCount = Number(mixParallelCount.value);
+
+      mixSeriesInputs.innerHTML = '';
+      mixParallelInputs.innerHTML = '';
+
+      for (let i = 0; i < sCount; i++) {
+        const wrap = document.createElement('div');
+        wrap.innerHTML = `
+          <label for="ms${i + 1}">직렬 R${i + 1} (Ω)</label>
+          <input type="number" class="mix-series-input" id="ms${i + 1}" min="0.0001" step="any" value="${oldSeries[i] || (i + 1) * 10}" />
+        `;
+        mixSeriesInputs.appendChild(wrap);
+      }
+
+      for (let i = 0; i < pCount; i++) {
+        const wrap = document.createElement('div');
+        wrap.innerHTML = `
+          <label for="mp${i + 1}">병렬 R${i + 1} (Ω)</label>
+          <input type="number" class="mix-parallel-input" id="mp${i + 1}" min="0.0001" step="any" value="${oldParallel[i] || (i + 1) * 5}" />
+        `;
+        mixParallelInputs.appendChild(wrap);
+      }
+
+      document.querySelectorAll('.mix-series-input, .mix-parallel-input').forEach(input => {
+        input.addEventListener('input', renderCircuit);
+        input.addEventListener('change', () => {
+          calculateMain();
+          renderCircuit();
+        });
+      });
+    }
+
+    function updateInputMode() {
+      const isMix = selectedType === 'sp1' || selectedType === 'sp2';
+      countSelect.disabled = isMix;
+      mixSeriesCount.disabled = !isMix;
+      mixParallelCount.disabled = !isMix;
+
+      dynamicInputs.classList.toggle('hidden', isMix);
+      mixSeriesInputs.classList.toggle('hidden', !isMix);
+      mixParallelInputs.classList.toggle('hidden', !isMix);
+
+      inputGuide.textContent = isMix
+        ? '혼합회로는 직렬 저항 개수와 병렬 저항 개수를 각각 따로 설정하실 수 있습니다.'
+        : '직렬/병렬은 최대 6개까지 입력하실 수 있습니다.';
+    }
+
+    function getValuesForMain() {
+      if (selectedType === 'sp1' || selectedType === 'sp2') {
+        const seriesValues = [...document.querySelectorAll('.mix-series-input')].map((input, index) => {
+          const value = parseFloat(input.value);
+          if (isNaN(value) || value <= 0) throw new Error(`직렬 R${index + 1}에는 0보다 큰 값을 입력해 주세요.`);
+          return value;
+        });
+
+        const parallelValues = [...document.querySelectorAll('.mix-parallel-input')].map((input, index) => {
+          const value = parseFloat(input.value);
+          if (isNaN(value) || value <= 0) throw new Error(`병렬 R${index + 1}에는 0보다 큰 값을 입력해 주세요.`);
+          return value;
+        });
+
+        return { seriesValues, parallelValues };
+      }
+
+      const values = [...document.querySelectorAll('.res-input')].map((input, index) => {
+        const value = parseFloat(input.value);
+        if (isNaN(value) || value <= 0) throw new Error(`R${index + 1}에는 0보다 큰 값을 입력해 주세요.`);
+        return value;
+      });
+
+      return { values };
+    }
+
+    function parallel(values) {
+      return 1 / values.reduce((sum, value) => sum + 1 / value, 0);
+    }
+
+    function round(num) {
+      return Number(num.toFixed(4));
+    }
+
+    function calculateMain() {
+      const resultBox = document.getElementById('mainResult');
+
+      try {
+        const data = getValuesForMain();
+        let total = 0;
+        let formulaText = '';
+        let detailText = '';
+        let inputText = '';
+
+        if (selectedType === 'series') {
+          const values = data.values;
+          total = values.reduce((a, b) => a + b, 0);
+          formulaText = '직렬: Req = R1 + R2 + R3 + ...';
+          detailText = `${values.join(' + ')} = ${round(total)}Ω`;
+          inputText = values.join(', ');
+        } else if (selectedType === 'parallel') {
+          const values = data.values;
+          total = parallel(values);
+          formulaText = '병렬: Req = 1 / (1/R1 + 1/R2 + 1/R3 + ...)';
+          detailText = `1 / (${values.map(v => `1/${v}`).join(' + ')}) = ${round(total)}Ω`;
+          inputText = values.join(', ');
+        } else {
+          const seriesValues = data.seriesValues;
+          const parallelValues = data.parallelValues;
+          const rs = seriesValues.reduce((a, b) => a + b, 0);
+          const rp = parallel(parallelValues);
+          total = rs + rp;
+          formulaText = selectedType === 'sp1'
+            ? '혼합 A: Req = (병렬 묶음) + (직렬 묶음)'
+            : '혼합 B: Req = (직렬 묶음) + (병렬 묶음)';
+          detailText = `(${seriesValues.join(' + ')}) + (1 / (${parallelValues.map(v => `1/${v}`).join(' + ')})) = ${round(total)}Ω`;
+          inputText = `직렬: ${seriesValues.join(', ')} / 병렬: ${parallelValues.join(', ')}`;
+        }
+
+        resultBox.innerHTML = `
+          <div><strong>계산 결과</strong></div>
+          <div class="result-value">${round(total)} Ω</div>
+          <div class="formula">${formulaText}</div>
+          <div style="margin-top:10px;">입력값: ${inputText} Ω</div>
+          <div style="margin-top:8px;">풀이: ${detailText}</div>
+        `;
+      } catch (error) {
+        resultBox.innerHTML = `<strong style="color:#d9485f;">오류:</strong> ${error.message}`;
+      }
+    }
+
+    function calculateQuick() {
+      const type = document.getElementById('quickType').value;
+      const text = document.getElementById('quickValues').value.trim();
+      const resultBox = document.getElementById('quickResult');
+
+      try {
+        if (!text) throw new Error('저항값을 하나 이상 입력해 주세요.');
+        const values = text.split(',').map(v => parseFloat(v.trim())).filter(v => !isNaN(v));
+        if (values.length < 2) throw new Error('최소 2개의 저항값이 필요합니다.');
+        if (values.some(v => v <= 0)) throw new Error('모든 저항값은 0보다 커야 합니다.');
+
+        const total = type === 'series' ? values.reduce((a, b) => a + b, 0) : parallel(values);
+        const detailText = type === 'series'
+          ? `${values.join(' + ')} = ${round(total)}Ω`
+          : `1 / (${values.map(v => `1/${v}`).join(' + ')}) = ${round(total)}Ω`;
+
+        resultBox.innerHTML = `
+          <div><strong>빠른 계산 결과</strong></div>
+          <div class="result-value">${round(total)} Ω</div>
+          <div style="margin-top:10px;">입력값: ${values.join(', ')} Ω</div>
+          <div style="margin-top:8px;">풀이: ${detailText}</div>
+        `;
+      } catch (error) {
+        resultBox.innerHTML = `<strong style="color:#d9485f;">오류:</strong> ${error.message}`;
+      }
+    }
+
+    function fillSample() {
+      if (selectedType === 'series') {
+        [10, 20, 30, 40, 50, 60].forEach((v, i) => {
+          const el = document.getElementById(`res${i + 1}`);
+          if (el) el.value = v;
+        });
+      } else if (selectedType === 'parallel') {
+        [6, 3, 2, 12, 4, 8].forEach((v, i) => {
+          const el = document.getElementById(`res${i + 1}`);
+          if (el) el.value = v;
+        });
+      } else {
+        [10, 20, 30, 40].forEach((v, i) => {
+          const el = document.getElementById(`ms${i + 1}`);
+          if (el) el.value = v;
+        });
+        [6, 3, 2, 12].forEach((v, i) => {
+          const el = document.getElementById(`mp${i + 1}`);
+          if (el) el.value = v;
+        });
+      }
+
+      renderCircuit();
+      calculateMain();
+    }
+
+    document.getElementById('calcMainBtn').addEventListener('click', calculateMain);
+    document.getElementById('sampleBtn').addEventListener('click', fillSample);
+    document.getElementById('calcQuickBtn').addEventListener('click', calculateQuick);
+
+    const quizTitle = document.getElementById('quizTitle');
+    const quizMeta = document.getElementById('quizMeta');
+    const quizCircuit = document.getElementById('quizCircuit');
+    const quizAnswer = document.getElementById('quizAnswer');
+    const quizFeedback = document.getElementById('quizFeedback');
+    let currentQuiz = null;
+
+    document.getElementById('quickSampleBtn').addEventListener('click', () => {
+      document.getElementById('quickValues').value = '5, 10, 15, 20';
+      calculateQuick();
+    });
+
+    function successArt() {
+      return `
+        <svg class="feedback-figure" viewBox="0 0 120 120">
+          <circle cx="60" cy="60" r="50" fill="#ecfff5" stroke="#5dd6b0" stroke-width="4" />
+          <path d="M35 62 L52 79 L85 44" fill="none" stroke="#22b573" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" />
+          <circle cx="25" cy="30" r="4" fill="#ffd166" />
+          <circle cx="95" cy="25" r="5" fill="#ff8fab" />
+          <circle cx="97" cy="88" r="4" fill="#6c63ff" />
+          <circle cx="20" cy="92" r="4" fill="#4f9cff" />
+        </svg>
+      `;
+    }
+
+    function failArt() {
+      return `
+        <svg class="feedback-figure" viewBox="0 0 120 120">
+          <circle cx="60" cy="60" r="50" fill="#fff4f4" stroke="#ff8b8b" stroke-width="4" />
+          <path d="M40 40 L80 80 M80 40 L40 80" fill="none" stroke="#ff5a5a" stroke-width="8" stroke-linecap="round" />
+        </svg>
+      `;
+    }
+
+    function randomPick(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function randomInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function makeQuizValues(count, pool) {
+      const values = [];
+      for (let i = 0; i < count; i++) values.push(randomPick(pool));
+      return values;
+    }
+
+    function generateQuiz() {
+      const type = randomPick(['series', 'parallel', 'sp1', 'sp2']);
+      const easyPool = [2, 3, 4, 5, 6, 8, 10, 12, 15, 20];
+      const parallelPool = [2, 3, 4, 6, 8, 12];
+      let answer = 0;
+      let title = '';
+      let explanation = '';
+      let svg = '';
+      let meta = '';
+
+      if (type === 'series') {
+        const values = makeQuizValues(randomInt(2, 4), easyPool);
+        answer = values.reduce((a, b) => a + b, 0);
+        title = '직렬 회로 문제입니다.';
+        explanation = `직렬 회로는 저항을 그대로 더하시면 됩니다. ${values.join(' + ')} = ${round(answer)}Ω`;
+        svg = seriesClosedCircuit(values);
+        meta = `직렬 저항 ${values.length}개`;
+      } else if (type === 'parallel') {
+        const values = makeQuizValues(randomInt(2, 3), parallelPool);
+        answer = parallel(values);
+        title = '병렬 회로 문제입니다.';
+        explanation = `병렬 회로는 1 / (1/R1 + 1/R2 + ...) 공식을 사용하시면 됩니다. 1 / (${values.map(v => `1/${v}`).join(' + ')}) = ${round(answer)}Ω`;
+        svg = parallelClosedCircuit(values);
+        meta = `병렬 저항 ${values.length}개`;
+      } else if (type === 'sp1') {
+        const seriesValues = makeQuizValues(randomInt(1, 2), easyPool);
+        const parallelValues = makeQuizValues(randomInt(2, 3), parallelPool);
+        const rs = seriesValues.reduce((a, b) => a + b, 0);
+        const rp = parallel(parallelValues);
+        answer = rs + rp;
+        title = '혼합 회로 A 문제입니다.';
+        explanation = `병렬 묶음을 먼저 계산하시고 직렬 묶음을 더하시면 됩니다. 병렬 = 1 / (${parallelValues.map(v => `1/${v}`).join(' + ')}) = ${round(rp)}Ω, 직렬 = ${seriesValues.join(' + ')} = ${round(rs)}Ω, 따라서 합성저항은 ${round(answer)}Ω입니다.`;
+        svg = mixedClosedCircuitA(seriesValues, parallelValues);
+        meta = `병렬 ${parallelValues.length}개 + 직렬 ${seriesValues.length}개`;
+      } else {
+        const seriesValues = makeQuizValues(randomInt(1, 3), easyPool);
+        const parallelValues = makeQuizValues(randomInt(2, 3), parallelPool);
+        const rs = seriesValues.reduce((a, b) => a + b, 0);
+        const rp = parallel(parallelValues);
+        answer = rs + rp;
+        title = '혼합 회로 B 문제입니다.';
+        explanation = `직렬 묶음을 먼저 더하시고 병렬 묶음을 계산해 합치시면 됩니다. 직렬 = ${seriesValues.join(' + ')} = ${round(rs)}Ω, 병렬 = 1 / (${parallelValues.map(v => `1/${v}`).join(' + ')}) = ${round(rp)}Ω, 따라서 합성저항은 ${round(answer)}Ω입니다.`;
+        svg = mixedClosedCircuitB(seriesValues, parallelValues);
+        meta = `직렬 ${seriesValues.length}개 + 병렬 ${parallelValues.length}개`;
+      }
+
+      currentQuiz = { answer: round(answer), explanation, title, svg, meta };
+      quizTitle.textContent = title;
+      quizMeta.textContent = meta;
+      quizCircuit.innerHTML = svg;
+      quizAnswer.value = '';
+      quizFeedback.innerHTML = '합성저항값을 계산해서 아래 칸에 입력해 주세요.';
+    }
+
+    function checkQuizAnswer() {
+      if (!currentQuiz) {
+        quizFeedback.innerHTML = '먼저 문제를 만들어 주세요.';
+        return;
+      }
+
+      const value = parseFloat(quizAnswer.value);
+      if (isNaN(value)) {
+        quizFeedback.innerHTML = '정답 칸에 숫자를 입력해 주세요.';
+        return;
+      }
+
+      const correct = Math.abs(value - currentQuiz.answer) < 0.05;
+
+      if (correct) {
+        quizFeedback.innerHTML = `
+          ${successArt()}
+          <div class="quiz-status" style="color:#22b573;">정답입니다. 축하드립니다 🎉</div>
+          <div>입력한 값: <strong>${value}Ω</strong></div>
+          <div>정답: <strong>${currentQuiz.answer}Ω</strong></div>
+        `;
+      } else {
+        quizFeedback.innerHTML = `
+          ${failArt()}
+          <div class="quiz-status" style="color:#ff5a5a;">아쉽지만 오답입니다.</div>
+          <div>입력한 값: <strong>${value}Ω</strong></div>
+          <div>정답: <strong>${currentQuiz.answer}Ω</strong></div>
+          <div style="margin-top:10px;"><strong>풀이</strong><br>${currentQuiz.explanation}</div>
+        `;
+      }
+    }
+
+    document.getElementById('makeQuizBtn').addEventListener('click', generateQuiz);
+    document.getElementById('checkQuizBtn').addEventListener('click', checkQuizAnswer);
+    document.getElementById('nextQuizBtn').addEventListener('click', generateQuiz);
+
+    function boardBackground(width, height) {
+      return `
+        <defs>
+          <linearGradient id="boardGlow" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#0b2340" />
+            <stop offset="55%" stop-color="#163f69" />
+            <stop offset="100%" stop-color="#0a1c34" />
+          </linearGradient>
+        </defs>
+        <rect x="0" y="0" width="${width}" height="${height}" rx="22" fill="url(#boardGlow)" />
+        <path d="M 30 40 H ${width - 30} M 30 ${height - 40} H ${width - 30} M 40 30 V ${height - 30} M ${width - 40} 30 V ${height - 30}" stroke="#294d73" stroke-width="2" opacity="0.55" fill="none" />
+        <path d="M 60 70 H ${width - 60} M 60 ${height - 70} H ${width - 60}" stroke="#1f4569" stroke-width="1.4" opacity="0.4" fill="none" />
+      `;
+    }
+
+    function resistorSVG(x, y, label, orientation = 'horizontal') {
+      if (orientation === 'vertical') {
+        return `
+          <line class="wire" x1="${x}" y1="${y}" x2="${x}" y2="${y + 16}" />
+          <path d="M ${x} ${y + 16} L ${x - 10} ${y + 28} L ${x + 10} ${y + 40} L ${x - 10} ${y + 52} L ${x + 10} ${y + 64} L ${x - 10} ${y + 76} L ${x + 10} ${y + 88} L ${x} ${y + 100}" fill="none" stroke="#dffcff" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" opacity="0.28" />
+          <path d="M ${x} ${y + 16} L ${x - 10} ${y + 28} L ${x + 10} ${y + 40} L ${x - 10} ${y + 52} L ${x + 10} ${y + 64} L ${x - 10} ${y + 76} L ${x + 10} ${y + 88} L ${x} ${y + 100}" fill="none" stroke="#c9ecff" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round" />
+          <text x="${x + 30}" y="${y + 64}" text-anchor="middle">${label}Ω</text>
+          <line class="wire" x1="${x}" y1="${y + 100}" x2="${x}" y2="${y + 116}" />
+        `;
+      }
+
+      return `
+        <line class="wire" x1="${x}" y1="${y}" x2="${x + 16}" y2="${y}" />
+        <path d="M ${x + 16} ${y} L ${x + 28} ${y - 12} L ${x + 40} ${y + 12} L ${x + 52} ${y - 12} L ${x + 64} ${y + 12} L ${x + 76} ${y - 12} L ${x + 88} ${y + 12} L ${x + 100} ${y}" fill="none" stroke="#dffcff" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" opacity="0.28" />
+        <path d="M ${x + 16} ${y} L ${x + 28} ${y - 12} L ${x + 40} ${y + 12} L ${x + 52} ${y - 12} L ${x + 64} ${y + 12} L ${x + 76} ${y - 12} L ${x + 88} ${y + 12} L ${x + 100} ${y}" fill="none" stroke="#c9ecff" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round" />
+        <text x="${x + 58}" y="${y - 20}" text-anchor="middle">${label}Ω</text>
+        <line class="wire" x1="${x + 100}" y1="${y}" x2="${x + 116}" y2="${y}" />
+      `;
+    }
+
+    function batterySVG(x, y) {
+      return `
+        <line class="wire" x1="${x - 34}" y1="${y}" x2="${x - 10}" y2="${y}" />
+        <text x="${x - 48}" y="${y - 10}" fill="#ff7f7f" font-size="18">-</text>
+        <line x1="${x - 8}" y1="${y - 12}" x2="${x - 8}" y2="${y + 12}" stroke="#dffcff" stroke-width="4" />
+        <text x="${x + 12}" y="${y - 10}" fill="#ff7f7f" font-size="18">+</text>
+        <line x1="${x + 10}" y1="${y - 22}" x2="${x + 10}" y2="${y + 22}" stroke="#dffcff" stroke-width="4" />
+        <line class="wire" x1="${x + 12}" y1="${y}" x2="${x + 36}" y2="${y}" />
+      `;
+    }
+
+    function bulbSVG(cx, cy) {
+      return `
+        <circle cx="${cx}" cy="${cy}" r="18" fill="#143454" stroke="#b8efff" stroke-width="3" />
+        <circle cx="${cx}" cy="${cy}" r="7" fill="#6ee0ff" opacity="0.9" />
+      `;
+    }
+
+    function seriesClosedCircuit(values) {
+      const n = values.length;
+      const startX = 210;
+      const gap = 132;
+      const svgWidth = Math.max(1020, 320 + n * 132);
+      const svgHeight = 470;
+      const y = 230;
+      let resistors = '';
+      for (let i = 0; i < n; i++) resistors += resistorSVG(startX + i * gap, y, values[i]);
+      const endX = startX + (n - 1) * gap + 116;
+      return `
+        <svg width="100%" height="${svgHeight}" viewBox="0 0 ${svgWidth} ${svgHeight}" preserveAspectRatio="xMidYMid meet">
+          ${boardBackground(svgWidth, svgHeight)}
+          <path d="M 90 120 L 90 368 L ${svgWidth - 90} 368 L ${svgWidth - 90} 120 L 168 120" class="wire" />
+          <path d="M 168 120 L 190 120" class="wire" />
+          <path d="M 90 ${y} L 210 ${y}" class="wire" />
+          <path d="M ${endX} ${y} L ${svgWidth - 140} ${y}" class="wire" />
+          <path d="M 90 120 L 90 368 L ${svgWidth - 90} 368 L ${svgWidth - 90} 120 L 168 120" class="flow-wire" />
+          <path d="M 168 120 L 190 120" class="flow-wire" />
+          <path d="M 90 ${y} L 210 ${y}" class="flow-wire" />
+          <path d="M ${endX} ${y} L ${svgWidth - 140} ${y}" class="flow-wire" />
+          <path d="M 90 120 L 90 368 L ${svgWidth - 90} 368 L ${svgWidth - 90} 120 L 168 120" class="circuit-core" />
+          <path d="M 168 120 L 190 120" class="circuit-core" />
+          <path d="M 90 ${y} L 210 ${y}" class="circuit-core" />
+          <path d="M ${endX} ${y} L ${svgWidth - 140} ${y}" class="circuit-core" />
+          ${batterySVG(130, 120)}
+          ${resistors}
+          ${bulbSVG(svgWidth - 90, y)}
+        </svg>
+      `;
+    }
+
+    function parallelClosedCircuit(values) {
+      const n = values.length;
+      const svgWidth = 1020;
+      const svgHeight = Math.max(520, 270 + n * 92);
+      const leftBusX = 245;
+      const rightBusX = 760;
+      const firstY = 165;
+      const bottomY = svgHeight - 88;
+      const lastY = firstY + (n - 1) * 92;
+      let branches = '';
+      for (let i = 0; i < n; i++) {
+        const y = firstY + i * 92;
+        branches += `
+          <line class="wire" x1="${leftBusX}" y1="${y}" x2="${leftBusX + 16}" y2="${y}" />
+          ${resistorSVG(leftBusX + 16, y, values[i])}
+          <line class="wire" x1="${leftBusX + 132}" y1="${y}" x2="${rightBusX}" y2="${y}" />
+          <line class="flow-wire" x1="${leftBusX}" y1="${y}" x2="${leftBusX + 16}" y2="${y}" />
+          <line class="flow-wire" x1="${leftBusX + 132}" y1="${y}" x2="${rightBusX}" y2="${y}" />
+          <line class="circuit-core" x1="${leftBusX}" y1="${y}" x2="${leftBusX + 16}" y2="${y}" />
+          <line class="circuit-core" x1="${leftBusX + 132}" y1="${y}" x2="${rightBusX}" y2="${y}" />
+        `;
+      }
+      return `
+        <svg width="100%" height="${svgHeight}" viewBox="0 0 ${svgWidth} ${svgHeight}" preserveAspectRatio="xMidYMid meet">
+          ${boardBackground(svgWidth, svgHeight)}
+          <path d="M 90 120 L 90 ${bottomY} L ${svgWidth - 90} ${bottomY} L ${svgWidth - 90} 120 L 178 120" class="wire" />
+          <path d="M 178 120 L 212 120" class="wire" />
+          <path d="M 90 120 L 90 ${bottomY} L ${svgWidth - 90} ${bottomY} L ${svgWidth - 90} 120 L 178 120" class="flow-wire" />
+          <path d="M 178 120 L 212 120" class="flow-wire" />
+          <path d="M 90 120 L 90 ${bottomY} L ${svgWidth - 90} ${bottomY} L ${svgWidth - 90} 120 L 178 120" class="circuit-core" />
+          <path d="M 178 120 L 212 120" class="circuit-core" />
+          ${batterySVG(130, 120)}
+          <line class="wire" x1="${leftBusX}" y1="120" x2="${leftBusX}" y2="${lastY}" />
+          <line class="wire" x1="${rightBusX}" y1="120" x2="${rightBusX}" y2="${lastY}" />
+          <line class="flow-wire" x1="${leftBusX}" y1="120" x2="${leftBusX}" y2="${lastY}" />
+          <line class="flow-wire" x1="${rightBusX}" y1="120" x2="${rightBusX}" y2="${lastY}" />
+          <line class="circuit-core" x1="${leftBusX}" y1="120" x2="${leftBusX}" y2="${lastY}" />
+          <line class="circuit-core" x1="${rightBusX}" y1="120" x2="${rightBusX}" y2="${lastY}" />
+          ${branches}
+          ${bulbSVG(svgWidth - 90, (120 + bottomY) / 2)}
+        </svg>
+      `;
+    }
+
+    function mixedClosedCircuitA(seriesValues, parallelValues) {
+      const sCount = seriesValues.length;
+      const pCount = parallelValues.length;
+      const svgWidth = Math.max(1220, 1060 + sCount * 140);
+      const svgHeight = Math.max(560, 350 + pCount * 92);
+      const leftBusX = 250;
+      const midBusX = 595;
+      const seriesStartX = 690;
+      const rightX = svgWidth - 90;
+      const topY = 160;
+      const bottomY = svgHeight - 88;
+      const centerY = (topY + bottomY) / 2;
+      let parallelParts = '';
+      let seriesParts = `
+        <line class="wire" x1="${midBusX}" y1="${centerY}" x2="${seriesStartX}" y2="${centerY}" />
+        <line class="flow-wire" x1="${midBusX}" y1="${centerY}" x2="${seriesStartX}" y2="${centerY}" />
+        <line class="circuit-core" x1="${midBusX}" y1="${centerY}" x2="${seriesStartX}" y2="${centerY}" />
+      `;
+      for (let i = 0; i < pCount; i++) {
+        const y = topY + i * 92;
+        parallelParts += `
+          <line class="wire" x1="${leftBusX}" y1="${y}" x2="${leftBusX + 16}" y2="${y}" />
+          ${resistorSVG(leftBusX + 16, y, parallelValues[i])}
+          <line class="wire" x1="${leftBusX + 132}" y1="${y}" x2="${midBusX}" y2="${y}" />
+          <line class="flow-wire" x1="${leftBusX}" y1="${y}" x2="${leftBusX + 16}" y2="${y}" />
+          <line class="flow-wire" x1="${leftBusX + 132}" y1="${y}" x2="${midBusX}" y2="${y}" />
+          <line class="circuit-core" x1="${leftBusX}" y1="${y}" x2="${leftBusX + 16}" y2="${y}" />
+          <line class="circuit-core" x1="${leftBusX + 132}" y1="${y}" x2="${midBusX}" y2="${y}" />
+        `;
+      }
+      for (let i = 0; i < sCount; i++) {
+        const x = seriesStartX + i * 140;
+        seriesParts += resistorSVG(x, centerY, seriesValues[i]);
+      }
+      const seriesEndX = seriesStartX + (sCount - 1) * 140 + 116;
+      seriesParts += `
+        <line class="wire" x1="${seriesEndX}" y1="${centerY}" x2="${rightX - 50}" y2="${centerY}" />
+        <line class="flow-wire" x1="${seriesEndX}" y1="${centerY}" x2="${rightX - 50}" y2="${centerY}" />
+        <line class="circuit-core" x1="${seriesEndX}" y1="${centerY}" x2="${rightX - 50}" y2="${centerY}" />
+      `;
+      return `
+        <svg width="100%" height="${svgHeight}" viewBox="0 0 ${svgWidth} ${svgHeight}" preserveAspectRatio="xMidYMid meet">
+          ${boardBackground(svgWidth, svgHeight)}
+          <path d="M 90 120 L 90 ${bottomY} L ${rightX} ${bottomY} L ${rightX} 120 L 178 120" class="wire" />
+          <path d="M 178 120 L 212 120" class="wire" />
+          <path d="M 90 120 L 90 ${bottomY} L ${rightX} ${bottomY} L ${rightX} 120 L 178 120" class="flow-wire" />
+          <path d="M 178 120 L 212 120" class="flow-wire" />
+          <path d="M 90 120 L 90 ${bottomY} L ${rightX} ${bottomY} L ${rightX} 120 L 178 120" class="circuit-core" />
+          <path d="M 178 120 L 212 120" class="circuit-core" />
+          ${batterySVG(130, 120)}
+          <line class="wire" x1="${leftBusX}" y1="120" x2="${leftBusX}" y2="${topY + (pCount - 1) * 92}" />
+          <line class="wire" x1="${midBusX}" y1="120" x2="${midBusX}" y2="${topY + (pCount - 1) * 92}" />
+          <line class="flow-wire" x1="${leftBusX}" y1="120" x2="${leftBusX}" y2="${topY + (pCount - 1) * 92}" />
+          <line class="flow-wire" x1="${midBusX}" y1="120" x2="${midBusX}" y2="${topY + (pCount - 1) * 92}" />
+          <line class="circuit-core" x1="${leftBusX}" y1="120" x2="${leftBusX}" y2="${topY + (pCount - 1) * 92}" />
+          <line class="circuit-core" x1="${midBusX}" y1="120" x2="${midBusX}" y2="${topY + (pCount - 1) * 92}" />
+          ${parallelParts}
+          ${seriesParts}
+          ${bulbSVG(rightX, centerY)}
+        </svg>
+      `;
+    }
+
+    function mixedClosedCircuitB(seriesValues, parallelValues) {
+      const sCount = seriesValues.length;
+      const pCount = parallelValues.length;
+      const svgWidth = Math.max(1240, 1080 + sCount * 140);
+      const svgHeight = Math.max(560, 350 + pCount * 92);
+      const seriesStartX = 200;
+      const leftBusX = 630;
+      const rightBusX = 970;
+      const rightX = svgWidth - 90;
+      const topY = 160;
+      const bottomY = svgHeight - 88;
+      const centerY = (topY + bottomY) / 2;
+      let seriesParts = `
+        <line class="wire" x1="90" y1="${centerY}" x2="${seriesStartX}" y2="${centerY}" />
+        <line class="flow-wire" x1="90" y1="${centerY}" x2="${seriesStartX}" y2="${centerY}" />
+        <line class="circuit-core" x1="90" y1="${centerY}" x2="${seriesStartX}" y2="${centerY}" />
+      `;
+      let parallelParts = '';
+      for (let i = 0; i < sCount; i++) {
+        const x = seriesStartX + i * 140;
+        seriesParts += resistorSVG(x, centerY, seriesValues[i]);
+      }
+      const seriesEndX = seriesStartX + (sCount - 1) * 140 + 116;
+      seriesParts += `
+        <line class="wire" x1="${seriesEndX}" y1="${centerY}" x2="${leftBusX}" y2="${centerY}" />
+        <line class="flow-wire" x1="${seriesEndX}" y1="${centerY}" x2="${leftBusX}" y2="${centerY}" />
+        <line class="circuit-core" x1="${seriesEndX}" y1="${centerY}" x2="${leftBusX}" y2="${centerY}" />
+      `;
+      for (let i = 0; i < pCount; i++) {
+        const y = topY + i * 92;
+        parallelParts += `
+          <line class="wire" x1="${leftBusX}" y1="${y}" x2="${leftBusX + 16}" y2="${y}" />
+          ${resistorSVG(leftBusX + 16, y, parallelValues[i])}
+          <line class="wire" x1="${leftBusX + 132}" y1="${y}" x2="${rightBusX}" y2="${y}" />
+          <line class="flow-wire" x1="${leftBusX}" y1="${y}" x2="${leftBusX + 16}" y2="${y}" />
+          <line class="flow-wire" x1="${leftBusX + 132}" y1="${y}" x2="${rightBusX}" y2="${y}" />
+          <line class="circuit-core" x1="${leftBusX}" y1="${y}" x2="${leftBusX + 16}" y2="${y}" />
+          <line class="circuit-core" x1="${leftBusX + 132}" y1="${y}" x2="${rightBusX}" y2="${y}" />
+        `;
+      }
+      return `
+        <svg width="100%" height="${svgHeight}" viewBox="0 0 ${svgWidth} ${svgHeight}" preserveAspectRatio="xMidYMid meet">
+          ${boardBackground(svgWidth, svgHeight)}
+          <path d="M 90 120 L 90 ${bottomY} L ${rightX} ${bottomY} L ${rightX} 120 L 178 120" class="wire" />
+          <path d="M 178 120 L 212 120" class="wire" />
+          <path d="M 90 120 L 90 ${bottomY} L ${rightX} ${bottomY} L ${rightX} 120 L 178 120" class="flow-wire" />
+          <path d="M 178 120 L 212 120" class="flow-wire" />
+          <path d="M 90 120 L 90 ${bottomY} L ${rightX} ${bottomY} L ${rightX} 120 L 178 120" class="circuit-core" />
+          <path d="M 178 120 L 212 120" class="circuit-core" />
+          ${batterySVG(130, 120)}
+          ${seriesParts}
+          <line class="wire" x1="${leftBusX}" y1="120" x2="${leftBusX}" y2="${topY + (pCount - 1) * 92}" />
+          <line class="wire" x1="${rightBusX}" y1="120" x2="${rightBusX}" y2="${topY + (pCount - 1) * 92}" />
+          <line class="flow-wire" x1="${leftBusX}" y1="120" x2="${leftBusX}" y2="${topY + (pCount - 1) * 92}" />
+          <line class="flow-wire" x1="${rightBusX}" y1="120" x2="${rightBusX}" y2="${topY + (pCount - 1) * 92}" />
+          <line class="circuit-core" x1="${leftBusX}" y1="120" x2="${leftBusX}" y2="${topY + (pCount - 1) * 92}" />
+          <line class="circuit-core" x1="${rightBusX}" y1="120" x2="${rightBusX}" y2="${topY + (pCount - 1) * 92}" />
+          ${parallelParts}
+          <line class="wire" x1="${rightBusX}" y1="${centerY}" x2="${rightX - 50}" y2="${centerY}" />
+          <line class="flow-wire" x1="${rightBusX}" y1="${centerY}" x2="${rightX - 50}" y2="${centerY}" />
+          <line class="circuit-core" x1="${rightBusX}" y1="${centerY}" x2="${rightX - 50}" y2="${centerY}" />
+          ${bulbSVG(rightX, centerY)}
+        </svg>
+      `;
+    }
+
+    function renderCircuit() {
+      const preview = document.getElementById('circuitPreview');
+      if (selectedType === 'series') {
+        const values = [...document.querySelectorAll('.res-input')].map(input => input.value || '?');
+        preview.innerHTML = seriesClosedCircuit(values);
+      } else if (selectedType === 'parallel') {
+        const values = [...document.querySelectorAll('.res-input')].map(input => input.value || '?');
+        preview.innerHTML = parallelClosedCircuit(values);
+      } else if (selectedType === 'sp1') {
+        const seriesValues = [...document.querySelectorAll('.mix-series-input')].map(input => input.value || '?');
+        const parallelValues = [...document.querySelectorAll('.mix-parallel-input')].map(input => input.value || '?');
+        preview.innerHTML = mixedClosedCircuitA(seriesValues, parallelValues);
+      } else {
+        const seriesValues = [...document.querySelectorAll('.mix-series-input')].map(input => input.value || '?');
+        const parallelValues = [...document.querySelectorAll('.mix-parallel-input')].map(input => input.value || '?');
+        preview.innerHTML = mixedClosedCircuitB(seriesValues, parallelValues);
+      }
+    }
+
+    function setBuilderTool(tool) {
+      builderTool = tool;
+      wireStart = null;
+      toolButtons.forEach(btn => btn.classList.toggle('active', btn.dataset.tool === tool));
+    }
+
+    openBuilderBtn.addEventListener('click', () => {
+      builderModal.classList.add('active');
+    });
+
+    closeBuilderBtn.addEventListener('click', () => {
+      builderModal.classList.remove('active');
+      wireStart = null;
+    });
+
+    toolButtons.forEach(btn => {
+      btn.addEventListener('click', () => setBuilderTool(btn.dataset.tool));
+    });
+
+    document.getElementById('clearBuilderBtn').addEventListener('click', () => {
+      builderStage.querySelectorAll('.builder-item').forEach(el => el.remove());
+      builderSvg.innerHTML = '';
+      builderCount = 0;
+      wireStart = null;
+    });
+
+    function enableDrag(element) {
+      let offsetX = 0;
+      let offsetY = 0;
+      let dragging = false;
+
+      element.addEventListener('mousedown', e => {
+        dragging = true;
+        document.querySelectorAll('.builder-item').forEach(item => item.classList.remove('selected'));
+        element.classList.add('selected');
+        const rect = element.getBoundingClientRect();
+        offsetX = e.clientX - rect.left;
+        offsetY = e.clientY - rect.top;
+      });
+
+      document.addEventListener('mousemove', e => {
+        if (!dragging) return;
+        const stageRect = builderStage.getBoundingClientRect();
+        let x = e.clientX - stageRect.left - offsetX;
+        let y = e.clientY - stageRect.top - offsetY;
+        x = Math.max(0, Math.min(builderStage.clientWidth - element.offsetWidth, x));
+        y = Math.max(0, Math.min(builderStage.clientHeight - element.offsetHeight, y));
+        element.style.left = `${x}px`;
+        element.style.top = `${y}px`;
+      });
+
+      document.addEventListener('mouseup', () => {
+        dragging = false;
+      });
+    }
+
+    function createBuilderItem(type, x, y) {
+      builderCount += 1;
+      const item = document.createElement('div');
+      item.className = `builder-item ${type}`;
+      item.style.left = `${x}px`;
+      item.style.top = `${y}px`;
+
+      if (type === 'resistor') item.innerHTML = `저항 R${builderCount}<small>10Ω</small>`;
+      if (type === 'battery') item.innerHTML = '배터리<small>전원</small>';
+      if (type === 'bulb') item.innerHTML = '전구<small>출력</small>';
+      if (type === 'node') item.innerHTML = '연결점<small>NODE</small>';
+
+      enableDrag(item);
+      builderStage.appendChild(item);
+    }
+
+    function addWire(x1, y1, x2, y2) {
+      const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      line.setAttribute('x1', x1);
+      line.setAttribute('y1', y1);
+      line.setAttribute('x2', x2);
+      line.setAttribute('y2', y2);
+      line.setAttribute('class', 'builder-wire');
+      builderSvg.appendChild(line);
+    }
+
+    builderStage.addEventListener('click', e => {
+      if (e.target !== builderStage && e.target !== builderSvg) return;
+      const rect = builderStage.getBoundingClientRect();
+      const x = e.clientX - rect.left - 50;
+      const y = e.clientY - rect.top - 24;
+
+      if (builderTool === 'wire') {
+        const pointX = Math.max(10, e.clientX - rect.left);
+        const pointY = Math.max(10, e.clientY - rect.top);
+
+        if (!wireStart) {
+          wireStart = { x: pointX, y: pointY };
+        } else {
+          addWire(wireStart.x, wireStart.y, pointX, pointY);
+          wireStart = null;
+        }
+        return;
+      }
+
+      createBuilderItem(builderTool, Math.max(0, x), Math.max(0, y));
+    });
+
+    createDynamicInputs(3);
+    createMixInputs();
+    updateInputMode();
+    renderCircuit();
+    calculateMain();
+    calculateQuick();
+    generateQuiz();
+  </script>
+</body>
+</html>
